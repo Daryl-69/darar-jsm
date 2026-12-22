@@ -1,0 +1,10 @@
+{
+  "name": "darar-jsm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Darar: crack-gauge readings in Jira Service Management",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}
