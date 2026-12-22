@@ -76,7 +76,8 @@ export function rainJump(readings, base, rain = {}, opts = {}) {
   return best;
 }
 
-function mergeThresholds(t = {}) {
+function mergeThresholds(t) {
+  t = t ?? {}; // gauges store null until an engineer sets thresholds
   return {
     ...DEFAULTS, ...t,
     watch: { ...DEFAULTS.watch, ...t.watch },
