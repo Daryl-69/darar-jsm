@@ -166,6 +166,14 @@ test('per-gauge thresholds override the defaults', () => {
   assert.equal(v.level, 'watch');
 });
 
+test('after an engineer re-baselines, earlier readings no longer count', () => {
+  const r = weekly([0.5, 1.0, 1.5, 1.5, 1.6]);
+  const rebase = { t: r[3].t, x: 1.5, y: 0 };
+  const v = evaluate(r, rebase, at(r));
+  assert.equal(v.level, 'routine');
+  assert.equal(v.opening, 0.1);
+});
+
 test('danger reported forces urgent review', () => {
   const r = weekly([0]);
   assert.equal(evaluate(r, base, at(r), { danger: true }).level, 'urgent');

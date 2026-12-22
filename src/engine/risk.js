@@ -88,7 +88,7 @@ function mergeThresholds(t) {
 
 export function evaluate(readings, base, now, opts = {}) {
   const T = mergeThresholds(opts.thresholds);
-  const series = [...readings].filter((r) => r.t <= now).sort((a, b) => a.t - b.t);
+  const series = [...readings].filter((r) => r.t > base.t && r.t <= now).sort((a, b) => a.t - b.t); // only since the (re)baseline
   const latest = series.at(-1) ?? base;
   const opening = r2(latest.x - base.x);
   const slip = r2(latest.y - base.y);

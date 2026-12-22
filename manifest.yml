@@ -1,0 +1,84 @@
+modules:
+  jiraServiceManagement:portalRequestCreatePropertyPanel:
+    - key: darar-reading-form
+      resource: create-panel
+      render: native
+      resolver:
+        function: resolver
+      unlicensedAccess:
+        - customer
+        - unlicensed
+  jiraServiceManagement:portalRequestDetailPanel:
+    - key: darar-verdict
+      title: Crack gauge
+      resource: detail-panel
+      render: native
+      resolver:
+        function: resolver
+      unlicensedAccess:
+        - customer
+        - unlicensed
+  jira:issuePanel:
+    - key: darar-evidence
+      title: Darar crack evidence
+      icon: resource:static;darar.svg
+      resource: issue-panel
+      render: native
+      resolver:
+        function: resolver
+  jira:globalPage:
+    - key: darar-page
+      title: Darar
+      icon: resource:static;darar.svg
+      resource: page
+      render: native
+      resolver:
+        function: resolver
+  trigger:
+    - key: reading-created
+      function: on-created
+      events:
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+  scheduledTrigger:
+    - key: daily-check
+      function: on-daily
+      interval: day
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: on-created
+      handler: index.onCreated
+    - key: on-daily
+      handler: index.onDaily
+resources:
+  - key: create-panel
+    path: src/frontend/createPanel.jsx
+  - key: detail-panel
+    path: src/frontend/detailPanel.jsx
+  - key: issue-panel
+    path: src/frontend/issuePanel.jsx
+  - key: page
+    path: src/frontend/page.jsx
+  - key: static
+    path: static
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - read:requesttype:jira-service-management
+    - write:requesttype:jira-service-management
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - api.open-meteo.com
+        - archive-api.open-meteo.com

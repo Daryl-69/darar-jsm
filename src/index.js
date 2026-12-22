@@ -73,13 +73,12 @@ resolver.define('evidence', async ({ context }) => {
   const s = (await store.getSettings()) ?? {};
   const readings = await store.getReadings(g.label);
   const rain = await rainFor(s, g.baseline.t, deps());
-  const since = text.fmtDate(g.baseline.t, rain.utcOffset).slice(0, 0); // keep import used
   const rainBars = Object.entries(rain.days).filter(([d, mm]) => mm >= 20 && Date.parse(d) >= g.baseline.t - DAY)
     .map(([d, mm]) => ({ day: text.fmtDay(d), mm }));
   return {
     found: true, isReview: g.reviewKey === key, label: g.label, place: g.place, element: g.element,
     action: LABEL[g.level], level: g.level, unconfirmed: g.unconfirmed, rule: g.lastVerdict?.rule ?? 'No readings yet',
-    thresholds: text.thresholdsLine(g, rain.utcOffset), calibrated: Boolean(g.calibratedBy), sample: Boolean(g.sample) + since,
+    thresholds: text.thresholdsLine(g, rain.utcOffset), calibrated: Boolean(g.calibratedBy), sample: Boolean(g.sample),
     chart: series(readings, rain.utcOffset), rainBars, rainUnavailable: Boolean(rain.unavailable),
     readings: readings.slice(-8).reverse().map((r) => ({ date: text.fmtDate(r.t, rain.utcOffset), x: r.x, y: r.y, source: r.source, key: r.requestKey ?? '' })),
     decision: g.decision ?? null, canDecide: g.reviewKey === key && (await jira.userCan('EDIT_ISSUES', { issueKey: key })),
@@ -97,15 +96,16 @@ resolver.define('decide', async ({ payload, context }) => {
   const now = Date.now();
   const by = await jira.myName();
   const note = String(payload.note ?? '').slice(0, 1000).trim();
-  const keep = payload.decision === 'keep';
-  const level = keep ? (g.lastVerdict?.level === 'urgent' ? 'review' : 'watch') : 'review';
+  const latest = (await store.getReadings(g.label)).at(-1) ?? g.baseline;
+  // The engineer accepts the reviewed state: change is measured from it from now on, so a crack that
+  // stays where the engineer saw it doesn't reopen a review every two readings.
   Object.assign(g, {
+    history: [...(g.history ?? []), { baseline: g.baseline, decision: payload.decision, by, at: now }].slice(-10),
+    baseline: { t: latest.t, x: latest.x, y: latest.y },
     decision: { decision: payload.decision, note, by, at: now },
-    level: idx(level) < idx(g.level) ? level : g.level, lastTwo: [], unconfirmed: false,
-    nextDueAt: now + CADENCE_DAYS[keep ? 'watch' : 'review'] * DAY,
+    level: 'watch', lastTwo: [], unconfirmed: false, nextDueAt: now + CADENCE_DAYS.watch * DAY,
   });
-  if (keep) g.level = level; // the engineer can step the gauge down; the engine never does
-  const reply = text.decisionReply(g, payload.decision, note, by);
+  const reply = `${text.decisionReply(g, payload.decision, note, by)}\nFrom now on, change is measured from the reading the engineer reviewed (${text.fmtDate(latest.t)}).`;
   await jira.internalComment(key, `Decision recorded by ${by}: ${text.DECISIONS[payload.decision]}.${note ? ` ${note}` : ''}`);
   for (const k of g.requestKeys.slice(-20)) await jira.publicComment(k, reply);
   await jira.closeReview(key);
