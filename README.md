@@ -10,7 +10,7 @@ Darar is an Atlassian Forge app for facilities teams that run buildings on Jira 
 
 Built for [Atlassian Codegeist 2026](https://codegeist2026.devpost.com), category **Apps for Specialized Industries**.
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC) ![Node](https://img.shields.io/badge/node-%3E%3D24.22-339933)
+![test](https://github.com/Daryl-69/darar-jsm/actions/workflows/test.yml/badge.svg) ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC) ![Node](https://img.shields.io/badge/node-%3E%3D24.22-339933)
 
 > [!WARNING]
 > **Status (22 Dec 2026):** the engine and service logic are complete, and 49 automated tests pass. The Forge app has **not yet been deployed or tested on a live Atlassian site**. To finish deployment and submission, follow [docs/HANDOFF.md](docs/HANDOFF.md) ([PDF](docs/Darar-handoff.pdf)).
