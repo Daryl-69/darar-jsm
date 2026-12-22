@@ -19,14 +19,18 @@ function App() {
     if (!loc) return;
     try { const g = new URL(loc).searchParams.get('gauge'); if (g) setGauge(g.toUpperCase()); } catch { /* not a URL */ }
   }, [context]);
+  const typeId = context?.extension?.request?.typeId ?? context?.extension?.requestType?.id;
+  const isGaugeType = Boolean(data?.requestTypeId && typeId && String(typeId) === String(data.requestTypeId));
+  const otherType = Boolean(data?.requestTypeId && typeId && !isGaugeType);
   useEffect(() => {
-    const isValid = danger.length > 0 || (Boolean(gauge) && NUM.test(opening) && NUM.test(slip));
-    view.submit({ fields: [{ key: 'gauge', value: gauge }, { key: 'opening', value: opening }, { key: 'slip', value: slip }, { key: 'danger', value: danger }], isValid });
-  }, [gauge, opening, slip, danger]);
+    const touched = Boolean(gauge || opening.trim() || danger.length);
+    // An untouched panel must never block another request type's form.
+    const isValid = danger.length > 0 || (Boolean(gauge) && NUM.test(opening) && NUM.test(slip)) || (!touched && !isGaugeType);
+    view.submit({ fields: touched ? [{ key: 'gauge', value: gauge }, { key: 'opening', value: opening }, { key: 'slip', value: slip }, { key: 'danger', value: danger }] : [], isValid });
+  }, [gauge, opening, slip, danger, isGaugeType]);
 
   if (!data) return <Text>Loading gauges…</Text>;
-  const typeId = context?.extension?.request?.typeId ?? context?.extension?.requestType?.id;
-  if (data.requestTypeId && typeId && String(typeId) !== String(data.requestTypeId)) return null;
+  if (otherType) return null;
 
   const options = data.gauges.map((g) => ({ label: `${g.label} · ${g.place}`, value: g.label }));
   const toggle = (k) => setDanger((d) => (d.includes(k) ? d.filter((x) => x !== k) : [...d, k]));

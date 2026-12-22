@@ -37,8 +37,9 @@ async function requireAdmin() {
   return s;
 }
 
-const qrUrl = (siteUrl, s, label) => (s.deskId && s.requestTypeId
-  ? `${siteUrl}/servicedesk/customer/portal/${s.deskId}/create/${s.requestTypeId}?summary=${encodeURIComponent(`Reading ${label}`)}&gauge=${label}`
+// Relative portal path; the page adds the site URL it gets from its own context.
+const qrUrl = (s, label) => (s.deskId && s.requestTypeId
+  ? `/servicedesk/customer/portal/${s.deskId}/create/${s.requestTypeId}?summary=${encodeURIComponent(`Reading ${label}`)}&gauge=${label}`
   : null);
 
 const resolver = new Resolver();
@@ -115,7 +116,7 @@ resolver.define('decide', async ({ payload, context }) => {
 });
 
 // Darar page: what needs action first.
-resolver.define('attention', async ({ context }) => {
+resolver.define('attention', async () => {
   const s = (await store.getSettings()) ?? {};
   const now = Date.now();
   const gauges = await store.listGauges();
@@ -124,13 +125,13 @@ resolver.define('attention', async ({ context }) => {
     rule: g.lastVerdict?.rule ?? 'No readings yet', reviewKey: g.reviewKey, unconfirmed: g.unconfirmed,
     lastReading: g.lastReadingAt ? text.fmtDate(g.lastReadingAt) : '-', nextDue: g.nextDueAt ? text.fmtDate(g.nextDueAt) : '-',
     overdueDays: g.nextDueAt && g.nextDueAt < now ? Math.floor((now - g.nextDueAt) / DAY) : 0,
-    calibrated: Boolean(g.calibratedBy), qr: qrUrl(context.siteUrl, s, g.label), sample: Boolean(g.sample),
+    calibrated: Boolean(g.calibratedBy), qr: qrUrl(s, g.label), sample: Boolean(g.sample),
   }));
   const needs = rows.filter((r) => idx(r.level) >= idx('review') || r.overdueDays > 0)
     .sort((a, b) => idx(b.level) - idx(a.level) || b.overdueDays - a.overdueDays);
   return {
     configured: Boolean(s.deskId && s.requestTypeId), building: s.building ?? null, needs, rows,
-    onSchedule: rows.length - needs.length, lastDaily: s.lastDaily ?? null, tryIt: TRY_IT, siteUrl: context.siteUrl,
+    onSchedule: rows.length - needs.length, lastDaily: s.lastDaily ?? null, tryIt: TRY_IT,
   };
 });
 
@@ -197,7 +198,9 @@ resolver.define('sample.load', async () => {
   for (const g of sample.gauges) {
     const old = await store.getGauge(g.label);
     const { gauge, readings, escalation } = replay({ ...g, requestKeys: old?.requestKeys ?? [] }, sample.readings[g.label], rain);
-    if (idx(gauge.level) >= idx('review') && settings.projectKey) {
+    const openReview = old?.reviewKey && (await jira.getStatusCategory(old.reviewKey)) !== 'done' ? old.reviewKey : null;
+    if (openReview) gauge.reviewKey = openReview; // reloading the sample must not duplicate reviews
+    else if (idx(gauge.level) >= idx('review') && settings.projectKey) {
       gauge.reviewKey = await jira.createReview({
         projectKey: settings.projectKey, summary: `${text.reviewSummary(gauge)} (found on logbook import)`, priority: gauge.level === 'urgent' ? 'Highest' : 'High',
         description: `Found on logbook import: this gauge crossed the line on ${text.fmtDate(escalation.at)} (${escalation.rule}) and nobody was told.\n${text.reviewDescription({ gauge, verdict: gauge.lastVerdict, readings, rain })}\nSample building: readings are sample data; rainfall is real Open-Meteo data.`,

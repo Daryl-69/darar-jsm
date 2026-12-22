@@ -67,7 +67,7 @@ How each measurement is worked out:
 
 Thresholds are **illustrative defaults** until a named engineer sets them for each gauge (**Gauges** tab). Until then every gauge shows *"Uncalibrated defaults"*.
 
-## Engine and service cases (48 automated tests, all passing)
+## Engine and service cases (49 automated tests, all passing)
 
 Run them with `npm test` (Node 24, no extra dependencies):
 

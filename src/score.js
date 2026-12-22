@@ -54,7 +54,10 @@ async function escalate(gauge, verdict, readings, before, rain, danger, settings
 export async function scoreRequest(key, deps) {
   const { store, jira, now } = deps;
   const prop = readProperty(await jira.getDararProperty(key));
-  if (!prop) return { status: 'ignored' };
+  if (!prop || (!prop.gauge && !prop.opening && !(Array.isArray(prop.danger) && prop.danger.length))) {
+    if (prop) console.log(`Darar ${key}: form left empty`, JSON.stringify(prop).slice(0, 300));
+    return { status: 'ignored' }; // other request types, or the form was left untouched
+  }
   if (!(await store.claim(key, now))) return { ...(await store.getReq(key)), status: 'already' };
 
   const settings = (await store.getSettings()) ?? {};

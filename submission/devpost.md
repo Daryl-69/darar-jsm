@@ -34,7 +34,7 @@ In November we built Darar for housing societies. It pairs a Rs 300 (about $4) t
   - Forge storage uses an atomic claim (`keyPolicy: FAIL_IF_EXISTS`), so the trigger and the portal panel never score the same reading twice.
 - **Replies:** JSM public comments, so JSM notifies residents. The engineer's review is a linked Jira work item with priority set from the level.
 - **Rainfall:** Open-Meteo archive and forecast through Forge egress. Only the building's coordinates, rounded to 2 decimals, leave Atlassian.
-- **Engine:** pure JavaScript with 48 tests (node:test). We ported it from our Python prototype, then fixed it after a structural engineer's critique:
+- **Engine:** pure JavaScript with 49 tests (node:test). We ported it from our Python prototype, then fixed it after a structural engineer's critique:
   - opening and slip are signed and judged separately
   - the dead band applies to decisions, not readings
   - a rate needs 4 readings over 21 days and has to beat its own error

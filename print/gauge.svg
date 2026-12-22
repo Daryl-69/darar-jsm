@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="Arial, sans-serif">
+  <rect width="210" height="297" fill="#fff"/>
+  <text x="105" y="14" font-size="6" text-anchor="middle" font-weight="bold">Darar printable tell-tale gauge (print at 100%, A4)</text>
+  <text x="105" y="21" font-size="3.4" text-anchor="middle">Check: the 10 mm bar below must measure 10 mm on paper. A printed gauge is for demos; use a real tell-tale on real cracks.</text>
+  <line x1="95" y1="26" x2="105" y2="26" stroke="#000" stroke-width="0.6"/><text x="108" y="27.2" font-size="3">10 mm</text>
+
+  <!-- Plate A: grid -->
+  <g transform="translate(20,38)">
+    <rect x="0" y="0" width="80" height="60" rx="2" fill="#F5CD47" stroke="#172B4D" stroke-width="0.5"/>
+    <text x="40" y="6" font-size="3.6" text-anchor="middle" font-weight="bold">PLATE A (fix on one side of the crack)</text>
+    <g transform="translate(20,10)">
+      <rect x="0" y="0" width="40" height="40" fill="#fff" stroke="#172B4D" stroke-width="0.3"/>
+      <g stroke="#7A869A" stroke-width="0.1">
+        <path d="M1 0V40M2 0V40M3 0V40M4 0V40M6 0V40M7 0V40M8 0V40M9 0V40M11 0V40M12 0V40M13 0V40M14 0V40M16 0V40M17 0V40M18 0V40M19 0V40M21 0V40M22 0V40M23 0V40M24 0V40M26 0V40M27 0V40M28 0V40M29 0V40M31 0V40M32 0V40M33 0V40M34 0V40M36 0V40M37 0V40M38 0V40M39 0V40"/>
+        <path d="M0 1H40M0 2H40M0 3H40M0 4H40M0 6H40M0 7H40M0 8H40M0 9H40M0 11H40M0 12H40M0 13H40M0 14H40M0 16H40M0 17H40M0 18H40M0 19H40M0 21H40M0 22H40M0 23H40M0 24H40M0 26H40M0 27H40M0 28H40M0 29H40M0 31H40M0 32H40M0 33H40M0 34H40M0 36H40M0 37H40M0 38H40M0 39H40"/>
+      </g>
+      <g stroke="#172B4D" stroke-width="0.25">
+        <path d="M5 0V40M10 0V40M15 0V40M25 0V40M30 0V40M35 0V40M0 5H40M0 10H40M0 15H40M0 25H40M0 30H40M0 35H40"/>
+      </g>
+      <path d="M20 0V40M0 20H40" stroke="#C9372C" stroke-width="0.35"/>
+      <g font-size="2.2" fill="#172B4D" text-anchor="middle">
+        <text x="0" y="43.5">-20</text><text x="10" y="43.5">-10</text><text x="20" y="43.5">0</text><text x="30" y="43.5">+10</text><text x="40" y="43.5">+20</text>
+      </g>
+    </g>
+    <text x="40" y="58" font-size="2.8" text-anchor="middle">Across the crack = OPENING (+ wider). Along the crack = SLIP. mm.</text>
+  </g>
+
+  <!-- Plate B: cursor -->
+  <g transform="translate(112,38)">
+    <rect x="0" y="0" width="78" height="60" rx="2" fill="none" stroke="#172B4D" stroke-width="0.5" stroke-dasharray="2 1"/>
+    <text x="39" y="6" font-size="3.6" text-anchor="middle" font-weight="bold">PLATE B (print on transparency)</text>
+    <g transform="translate(39,30)" stroke="#C9372C" stroke-width="0.5">
+      <line x1="-22" y1="0" x2="22" y2="0"/><line x1="0" y1="-22" x2="0" y2="22"/>
+      <circle r="2" fill="none"/>
+    </g>
+    <text x="39" y="57" font-size="2.8" text-anchor="middle">Fix across the crack, crosshair over 0,0 at install.</text>
+  </g>
+
+  <!-- Stickers -->
+  <g font-size="4">
+    <g transform="translate(20,112)">
+      <rect width="80" height="44" rx="3" fill="#fff" stroke="#0C66E4" stroke-width="0.8"/>
+      <text x="6" y="11" font-size="9" font-weight="bold" fill="#0C66E4">G-07</text>
+      <text x="6" y="19" font-size="3.6">Tower B stairwell, 3rd floor</text>
+      <text x="6" y="27" font-size="4" font-weight="bold" fill="#C9372C">Do not paint over</text>
+      <text x="6" y="34" font-size="3.2">Scan to send a reading</text>
+      <text x="6" y="39" font-size="2.6" fill="#44546F">Darar · crack monitoring</text>
+      <rect x="50" y="6" width="26" height="26" fill="none" stroke="#172B4D" stroke-width="0.4" stroke-dasharray="1.5 1"/>
+      <text x="63" y="20" font-size="2.6" text-anchor="middle">QR here</text>
+    </g>
+    <g transform="translate(110,112)">
+      <rect width="80" height="44" rx="3" fill="#fff" stroke="#0C66E4" stroke-width="0.8"/>
+      <text x="6" y="11" font-size="9" font-weight="bold" fill="#0C66E4">G-12</text>
+      <text x="6" y="19" font-size="3.6">Flat 302 bedroom, window lintel</text>
+      <text x="6" y="27" font-size="4" font-weight="bold" fill="#C9372C">Do not paint over</text>
+      <text x="6" y="34" font-size="3.2">Scan to send a reading</text>
+      <text x="6" y="39" font-size="2.6" fill="#44546F">Darar · crack monitoring</text>
+      <rect x="50" y="6" width="26" height="26" fill="none" stroke="#172B4D" stroke-width="0.4" stroke-dasharray="1.5 1"/>
+      <text x="63" y="20" font-size="2.6" text-anchor="middle">QR here</text>
+    </g>
+  </g>
+
+  <g font-size="3.6" fill="#172B4D">
+    <text x="20" y="172" font-weight="bold" font-size="4.4">How to use</text>
+    <text x="20" y="180">1. Plate A on one side of the crack, Plate B on the other, overlapping, crosshair at 0,0.</text>
+    <text x="20" y="187">2. Make the QR: Darar page > Gauges > QR link for the gauge, then any QR generator.</text>
+    <text x="20" y="194">3. Stick the label next to the gauge. Readers scan it, read where the crosshair sits, and send</text>
+    <text x="24" y="200">opening and slip in mm through the portal, with a photo.</text>
+    <text x="20" y="207">4. Thresholds are illustrative until a structural engineer sets them per gauge.</text>
+  </g>
+</svg>

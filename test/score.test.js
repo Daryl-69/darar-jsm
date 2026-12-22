@@ -66,6 +66,14 @@ test('a request without Darar data is ignored', async () => {
   assert.equal(jira.calls.comments.length, 0);
 });
 
+test('a request whose Darar form was left empty is ignored, with no reply', async () => {
+  const store = memoryStore({ settings, 'gauge:G-07': gauge() });
+  const jira = fakeJira({ 'FAC-11': { fields: [] }, 'FAC-12': { gauge: '', opening: '', slip: '0', danger: [] } });
+  assert.equal((await scoreRequest('FAC-11', deps(store, jira))).status, 'ignored');
+  assert.equal((await scoreRequest('FAC-12', deps(store, jira))).status, 'ignored');
+  assert.equal(jira.calls.comments.length, 0);
+});
+
 test('an unreadable value gets one re-read reply, never two', async () => {
   const store = memoryStore({ settings, 'gauge:G-07': gauge() });
   const jira = fakeJira({ 'FAC-2': { gauge: 'G-07', opening: 'abc', slip: '0' } });

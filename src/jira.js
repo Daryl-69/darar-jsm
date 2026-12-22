@@ -57,10 +57,25 @@ async function issueTypeFor(projectKey) {
 
 export async function createReview({ projectKey, summary, description, priority }) {
   const type = await issueTypeFor(projectKey);
-  const fields = { project: { key: projectKey }, issuetype: { id: type.id }, summary: summary.slice(0, 250), description: adf(description), labels: ['darar-review'] };
-  let res = await app().requestJira(route`/rest/api/3/issue`, { method: 'POST', headers: H, body: JSON.stringify({ fields: priority ? { ...fields, priority: { name: priority } } : fields }) });
-  if (!res.ok && priority) res = await app().requestJira(route`/rest/api/3/issue`, { method: 'POST', headers: H, body: JSON.stringify({ fields }) }); // priority not on the screen
-  return (await ok(res, 'create review')).key;
+  const base = { project: { key: projectKey }, issuetype: { id: type.id }, summary: summary.slice(0, 250) };
+  const post = (fields) => app().requestJira(route`/rest/api/3/issue`, { method: 'POST', headers: H, body: JSON.stringify({ fields }) });
+  // Create screens differ per project: drop optional fields until Jira accepts the issue.
+  const attempts = [
+    { ...base, description: adf(description), labels: ['darar-review'], ...(priority ? { priority: { name: priority } } : {}) },
+    { ...base, description: adf(description) },
+    base,
+  ];
+  let res;
+  let used = 0;
+  for (; used < attempts.length; used++) {
+    res = await post(attempts[used]);
+    if (res.ok) break;
+    console.log(`Darar createReview retry: ${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
+  }
+  if (!res.ok) throw new Error(`create review: ${res.status}`);
+  const { key } = await res.json();
+  if (used === attempts.length - 1) await internalComment(key, description); // description field not on this create screen
+  return key;
 }
 
 export async function updateReview(key, { priority, comment }) {

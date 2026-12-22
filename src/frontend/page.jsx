@@ -1,7 +1,7 @@
 // Darar page for the facilities team: what needs action first, the gauges, and setup.
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Button, DynamicTable, Heading, Inline, Label, Link, Lozenge, SectionMessage, Select, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield,
+  Button, DynamicTable, Heading, Inline, Label, Link, Lozenge, SectionMessage, Select, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield, useProductContext,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 
@@ -13,7 +13,7 @@ const field = (label, value, set, placeholder) => (
   </Stack>
 );
 
-function Attention({ a, run, busy }) {
+function Attention({ a, run, busy, site }) {
   if (!a.rows.length) {
     return (
       <Stack space="space.200">
@@ -35,7 +35,7 @@ function Attention({ a, run, busy }) {
           <Inline space="space.100" alignBlock="center">
             <Lozenge appearance={tone(r.level)}>{r.overdueDays > 0 && r.level !== 'review' && r.level !== 'urgent' ? 'Reading overdue' : r.action}</Lozenge>
             <Text>{r.label} · {r.place}</Text>
-            {r.reviewKey && <Link href={`${a.siteUrl}/browse/${r.reviewKey}`}>{r.reviewKey}</Link>}
+            {r.reviewKey && <Link href={`${site}/browse/${r.reviewKey}`}>{r.reviewKey}</Link>}
           </Inline>
           <Text>{r.overdueDays > 0 ? `Reading ${r.overdueDays} day(s) overdue. ` : ''}{r.rule}.{r.unconfirmed ? ' Unconfirmed: check the photo.' : ''}</Text>
         </Stack>
@@ -54,14 +54,14 @@ function Attention({ a, run, busy }) {
       {tryIt && (
         <SectionMessage appearance="information" title="Try it">
           <Text>Send a reading for {a.tryIt.gauge}: opening {a.tryIt.opening}, slip {a.tryIt.slip}. It confirms the last logbook reading, so an engineer review opens.</Text>
-          {tryIt.qr ? <Link href={tryIt.qr} openNewTab>Open the portal form for {a.tryIt.gauge}</Link> : <Text>Finish setup first.</Text>}
+          {tryIt.qr ? <Link href={`${site}${tryIt.qr}`} openNewTab>Open the portal form for {a.tryIt.gauge}</Link> : <Text>Finish setup first.</Text>}
         </SectionMessage>
       )}
     </Stack>
   );
 }
 
-function Gauges({ a, reload }) {
+function Gauges({ a, reload, site }) {
   const [f, setF] = useState({ label: '', place: '', element: '', baseX: '0', baseY: '0', engineer: '', reviewChange: '', urgentChange: '' });
   const [msg, setMsg] = useState(null);
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v }));
@@ -76,7 +76,7 @@ function Gauges({ a, reload }) {
           key: r.label,
           cells: [
             r.label, r.place, r.element, <Lozenge appearance={tone(r.level)}>{r.action}</Lozenge>, r.lastReading, r.nextDue,
-            r.calibrated ? 'Set by engineer' : 'Uncalibrated defaults', r.qr ? <Link href={r.qr} openNewTab>QR link</Link> : '-',
+            r.calibrated ? 'Set by engineer' : 'Uncalibrated defaults', r.qr ? <Link href={`${site}${r.qr}`} openNewTab>QR link</Link> : '-',
           ].map((content, i) => ({ key: String(i), content })),
         }))}
       />
@@ -141,6 +141,7 @@ function Settings({ reload, run, busy }) {
 
 function App() {
   const [a, setA] = useState(null);
+  const site = useProductContext()?.siteUrl ?? '';
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const reload = () => invoke('attention').then(setA);
@@ -165,8 +166,8 @@ function App() {
           <Tab>Gauges</Tab>
           <Tab>Settings</Tab>
         </TabList>
-        <TabPanel><Attention a={a} run={run} busy={busy} /></TabPanel>
-        <TabPanel><Gauges a={a} reload={reload} /></TabPanel>
+        <TabPanel><Attention a={a} run={run} busy={busy} site={site} /></TabPanel>
+        <TabPanel><Gauges a={a} reload={reload} site={site} /></TabPanel>
         <TabPanel><Settings reload={reload} run={run} busy={busy} /></TabPanel>
       </Tabs>
     </Stack>
