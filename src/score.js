@@ -53,12 +53,9 @@ async function escalate(gauge, verdict, readings, before, rain, danger, settings
 
 export async function scoreRequest(key, deps) {
   const { store, jira, now } = deps;
-  const seen = await store.getReq(key);
-  if (seen && (seen.status !== 'processing' || now - seen.at < 60_000)) return { ...seen, status: 'already' };
   const prop = readProperty(await jira.getDararProperty(key));
   if (!prop) return { status: 'ignored' };
-  // shortcut: check-then-set guard; a trigger and a panel landing in the same second could both score. Upgrade to a KVS transaction if seen.
-  await store.setReq(key, { status: 'processing', at: now });
+  if (!(await store.claim(key, now))) return { ...(await store.getReq(key)), status: 'already' };
 
   const settings = (await store.getSettings()) ?? {};
   const danger = (Array.isArray(prop.danger) ? prop.danger : []).filter((d) => d in DANGER);

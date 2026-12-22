@@ -20,6 +20,12 @@ function memoryStore(init = {}) {
     listGauges: async () => [...m.entries()].filter(([k]) => k.startsWith('gauge:')).map(([, v]) => structuredClone(v)),
     getReadings: async (l) => (await get(`readings:${l}`)) ?? [], saveReadings: (l, r) => set(`readings:${l}`, r),
     getReq: (k) => get(`req:${k}`), setReq: (k, v) => set(`req:${k}`, v),
+    claim: async (k, now) => {
+      const seen = m.get(`req:${k}`);
+      if (seen && !(seen.status === 'processing' && now - seen.at >= 60_000)) return false;
+      m.set(`req:${k}`, { status: 'processing', at: now });
+      return true;
+    },
     getCache: (k) => get(`cache:${k}`), setCache: (k, v) => set(`cache:${k}`, v),
   };
 }
